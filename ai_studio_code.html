@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOON FUN LEARNING CENTER - 智能报告生成系统</title>
+    <!-- 引入 Tailwind CSS 和 字体 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Fredoka+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        body { background-color: #f8fafc; font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+        .cartoon-font { font-family: 'ZCOOL+KuaiLe', 'Fredoka One', cursive; }
+        .report-preview {
+            background: #fff;
+            border: 8px solid #bae6fd;
+            border-radius: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            position: relative;
+            min-height: 842px;
+            display: flex;
+            flex-direction: column;
+        }
+        .star-rating { color: #fbbf24; font-size: 1.4rem; letter-spacing: 2px; }
+        .comment-section { border-bottom: 2px dashed #f1f5f9; padding: 15px 0; transition: all 0.3s ease; }
+        .comment-section:last-child { border-bottom: none; }
+        .btn-toggle { transition: all 0.3s; }
+        .btn-active { background-color: #0ea5e9 !important; color: white !important; transform: scale(1.05); }
+        .hidden-section { display: none !important; }
+        @media print {
+            .no-print { display: none; }
+            body { background: white; padding: 0; }
+            .report-preview { border: 4px solid #bae6fd; box-shadow: none; margin: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- 编辑区 -->
+        <div class="no-print bg-white p-8 rounded-3xl shadow-xl border-2 border-sky-100">
+            <h2 class="text-2xl font-bold text-sky-600 mb-6 flex items-center cartoon-font text-center">✨ Report Editor ✨</h2>
+            <div class="mb-8">
+                <div class="flex gap-4">
+                    <button id="btnCN" onclick="setLang('cn')" class="btn-toggle flex-1 bg-sky-50 text-sky-600 py-3 rounded-xl font-bold border-2 border-sky-100 btn-active">中文版</button>
+                    <button id="btnEN" onclick="setLang('en')" class="btn-toggle flex-1 bg-sky-50 text-sky-600 py-3 rounded-xl font-bold border-2 border-sky-100">English</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <input type="text" id="inName" oninput="update()" class="border-2 border-sky-50 rounded-xl p-3 outline-none focus:border-sky-300" placeholder="Student Name">
+                <input type="text" id="inYear" oninput="update()" class="border-2 border-sky-50 rounded-xl p-3 outline-none focus:border-sky-300" value="2025">
+            </div>
+            <div class="space-y-6">
+                <!-- 三个编辑栏目 -->
+                <div class="p-4 bg-blue-50 rounded-2xl border-l-8 border-blue-400">
+                    <div class="flex justify-between items-center mb-2"><span class="font-bold text-blue-600">栏目一 (Subject 1)</span>
+                    <div class="cursor-pointer text-xl" data-sub="cn"><span onclick="setStar('cn',1)">⭐</span><span onclick="setStar('cn',2)">⭐</span><span onclick="setStar('cn',3)">⭐</span><span onclick="setStar('cn',4)">⭐</span><span onclick="setStar('cn',5)">⭐</span></div></div>
+                    <textarea id="cmtCN" oninput="update()" class="w-full p-3 rounded-xl border-none text-sm outline-none" rows="2"></textarea>
+                </div>
+                <div class="p-4 bg-pink-50 rounded-2xl border-l-8 border-pink-400">
+                    <div class="flex justify-between items-center mb-2"><span class="font-bold text-pink-600">栏目二 (Subject 2)</span>
+                    <div class="cursor-pointer text-xl" data-sub="en"><span onclick="setStar('en',1)">⭐</span><span onclick="setStar('en',2)">⭐</span><span onclick="setStar('en',3)">⭐</span><span onclick="setStar('en',4)">⭐</span><span onclick="setStar('en',5)">⭐</span></div></div>
+                    <textarea id="cmtEN" oninput="update()" class="w-full p-3 rounded-xl border-none text-sm outline-none" rows="2"></textarea>
+                </div>
+                <div class="p-4 bg-amber-50 rounded-2xl border-l-8 border-amber-400">
+                    <div class="flex justify-between items-center mb-2"><span class="font-bold text-amber-600">栏目三 (Subject 3)</span>
+                    <div class="cursor-pointer text-xl" data-sub="math"><span onclick="setStar('math',1)">⭐</span><span onclick="setStar('math',2)">⭐</span><span onclick="setStar('math',3)">⭐</span><span onclick="setStar('math',4)">⭐</span><span onclick="setStar('math',5)">⭐</span></div></div>
+                    <textarea id="cmtMath" oninput="update()" class="w-full p-3 rounded-xl border-none text-sm outline-none" rows="2"></textarea>
+                </div>
+            </div>
+            <button onclick="window.print()" class="w-full mt-10 bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 rounded-2xl shadow-lg transition-all cartoon-font text-xl">PRINT REPORT</button>
+        </div>
+
+        <!-- 预览区 -->
+        <div id="reportCard" class="report-preview p-12">
+            <div class="text-center mb-12">
+                <h1 class="text-3xl text-sky-500 cartoon-font mb-1">TOON FUN LEARNING CENTER</h1>
+                <div id="titleReport" class="text-lg font-bold text-gray-300 tracking-[0.2em] uppercase">PROGRESS REPORT</div>
+                <div class="mt-4 inline-block bg-sky-400 text-white px-10 py-1 rounded-full text-xs font-bold shadow-sm">CLASS OF <span id="outYear">2025</span></div>
+            </div>
+            <div class="flex justify-between items-end border-b-2 border-sky-100 pb-4 mb-10">
+                <div><p id="labelStudent" class="text-[10px] font-bold text-gray-300 uppercase">Name</p><p id="outName" class="text-3xl font-bold text-sky-600 cartoon-font">Student Name</p></div>
+                <div class="text-right"><p id="labelDate" class="text-[10px] font-bold text-gray-300 uppercase">Date</p><p id="curDate" class="text-sm font-bold text-gray-500"></p></div>
+            </div>
+            <div class="space-y-4">
+                <h3 id="labelSummary" class="text-orange-400 font-bold flex items-center gap-2 text-sm italic mb-4">✨ Highlights</h3>
+                <div id="sec-cn" class="comment-section"><div class="mb-2"><span id="outStarCN" class="star-rating">⭐⭐⭐⭐⭐</span></div><p id="outCmtCN" class="text-gray-600 text-base leading-relaxed"></p></div>
+                <div id="sec-en" class="comment-section"><div class="mb-2"><span id="outStarEN" class="star-rating">⭐⭐⭐⭐⭐</span></div><p id="outCmtEN" class="text-gray-600 text-base leading-relaxed"></p></div>
+                <div id="sec-math" class="comment-section"><div class="mb-2"><span id="outStarMath" class="star-rating">⭐⭐⭐⭐⭐</span></div><p id="outCmtMath" class="text-gray-600 text-base leading-relaxed"></p></div>
+            </div>
+            <div class="flex-grow"></div>
+            <div class="mt-12 text-center"><div class="inline-block px-8 py-4 bg-sky-50 border-2 border-dashed border-sky-100 rounded-[2rem]"><p id="footerQuote" class="text-sky-500 font-bold text-sm"></p></div></div>
+            <div class="text-center mt-8"><p class="text-[9px] text-gray-300 tracking-widest uppercase font-bold italic">TOON FUN LEARNING CENTER</p></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
